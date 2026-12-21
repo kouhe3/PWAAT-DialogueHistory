@@ -6,6 +6,10 @@
 
 > 当前为 v0.2.1。已在 GS1/GS2 中文流程上完成键鼠与 Xbox 360 手柄运行期验收；v0.2.1 修复名牌为 `???` 的发言在历史中缺少姓名行。未判项（GS3、英文、skip/auto、鼠标滚轮位移实测等）见 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
 
+## 截图
+
+![游戏内对话历史覆盖层](docs/images/history-overlay.png)
+
 ## 功能
 
 - 按 `F1` 打开/关闭对话历史覆盖层，`Esc` 在历史打开时关闭。
