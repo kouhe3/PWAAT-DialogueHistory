@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using InControl;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,7 @@ namespace PWAATDialogueHistory
         private Font gameFont;
         private bool isOpen;
         private KeyCode suppressKey = KeyCode.None;
+        private InputControlType suppressGamepadButton = InputControlType.None;
         private int suppressUntilFrame = -1;
         private float suppressUntilTime = -1f;
         private float scrollOffset;
@@ -42,9 +44,11 @@ namespace PWAATDialogueHistory
             {
                 if (isOpen) return true;
                 if (suppressKey != KeyCode.None && Input.GetKey(suppressKey)) return true;
+                if (suppressGamepadButton != InputControlType.None && GamepadInput.IsPressed(suppressGamepadButton)) return true;
                 if (Time.frameCount <= suppressUntilFrame) return true;
                 if (Time.unscaledTime < suppressUntilTime) return true;
                 suppressKey = KeyCode.None;
+                suppressGamepadButton = InputControlType.None;
                 return false;
             }
         }
@@ -69,10 +73,11 @@ namespace PWAATDialogueHistory
             Canvas.ForceUpdateCanvases();
         }
 
-        public void Close(KeyCode closedByKey)
+        public void Close(KeyCode closedByKey, InputControlType closedByGamepadButton)
         {
             isOpen = false;
             suppressKey = closedByKey;
+            suppressGamepadButton = closedByGamepadButton;
             suppressUntilFrame = Time.frameCount + 1;
             suppressUntilTime = Time.unscaledTime + 0.1f;
             if (root != null) root.SetActive(false);
@@ -82,6 +87,7 @@ namespace PWAATDialogueHistory
         {
             isOpen = false;
             suppressKey = KeyCode.None;
+            suppressGamepadButton = InputControlType.None;
             suppressUntilFrame = -1;
             suppressUntilTime = -1f;
             if (root != null)
@@ -95,6 +101,7 @@ namespace PWAATDialogueHistory
         {
             if (!isOpen || root == null) return;
             float before = scrollOffset;
+            float pageStep = Mathf.Max(150f, viewportRect.rect.height * 0.8f);
             float wheel = Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.001f)
             {
@@ -102,14 +109,33 @@ namespace PWAATDialogueHistory
             }
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) scrollOffset -= 90f;
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) scrollOffset += 90f;
-            if (Input.GetKeyDown(KeyCode.PageUp)) scrollOffset -= Mathf.Max(150f, viewportRect.rect.height * 0.8f);
-            if (Input.GetKeyDown(KeyCode.PageDown)) scrollOffset += Mathf.Max(150f, viewportRect.rect.height * 0.8f);
+            if (Input.GetKeyDown(KeyCode.PageUp)) scrollOffset -= pageStep;
+            if (Input.GetKeyDown(KeyCode.PageDown)) scrollOffset += pageStep;
             if (Input.GetKeyDown(KeyCode.Home)) scrollOffset = 0f;
             if (Input.GetKeyDown(KeyCode.End)) scrollOffset = maxScroll;
+            HandleGamepadScroll(pageStep);
             if (Mathf.Abs(scrollOffset - before) > 0.001f)
             {
                 scrollOffset = Mathf.Clamp(scrollOffset, 0f, maxScroll);
                 ApplyScroll();
+            }
+        }
+
+        private void HandleGamepadScroll(float pageStep)
+        {
+            InputDevice device = GamepadInput.ActiveDevice;
+            if (device == null) return;
+
+            if (GamepadInput.WasPressedOrRepeated(device.DPadUp)) scrollOffset -= 90f;
+            if (GamepadInput.WasPressedOrRepeated(device.DPadDown)) scrollOffset += 90f;
+            if (GamepadInput.WasPressedOrRepeated(device.LeftBumper)) scrollOffset -= pageStep;
+            if (GamepadInput.WasPressedOrRepeated(device.RightBumper)) scrollOffset += pageStep;
+
+            float stickY = device.RightStick.Y;
+            if (Mathf.Abs(stickY) > 0.3f)
+            {
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                scrollOffset -= stickY * 900f * dt;
             }
         }
 
@@ -287,10 +313,10 @@ namespace PWAATDialogueHistory
 
         private static string GetFooterText(int language)
         {
-            if (language == 5) return "F1 / Esc 关闭   ·   滚轮 / ↑↓ / PageUp / PageDown 滚动";
-            if (language == 6) return "F1 / Esc 關閉   ·   滾輪 / ↑↓ / PageUp / PageDown 捲動";
-            if (language == 0) return "F1 / Esc 閉じる   ·   ホイール / ↑↓ / PageUp / PageDown スクロール";
-            return "F1 / Esc Close   ·   Wheel / ↑↓ / PageUp / PageDown Scroll";
+            if (language == 5) return "F1 / Esc / 手柄B 关闭   ·   滚轮 / ↑↓ / PgUp·PgDn / 右摇杆滚动   ·   L3 开关 · LB/RB 翻页";
+            if (language == 6) return "F1 / Esc / 手柄B 關閉   ·   滾輪 / ↑↓ / PgUp·PgDn / 右搖桿捲動   ·   L3 開關 · LB/RB 翻頁";
+            if (language == 0) return "F1 / Esc / パッドB 閉じる   ·   ホイール / ↑↓ / PgUp·PgDn / 右スティックスクロール   ·   L3 切替 · LB/RB ページ";
+            return "F1 / Esc / Pad B Close   ·   Wheel / ↑↓ / PgUp·PgDn / R-Stick Scroll   ·   L3 Toggle · LB/RB Page";
         }
 
         private static string GetEmptyText(int language)

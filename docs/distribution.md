@@ -50,7 +50,7 @@ PWAAT-DialogueHistory-vX.Y.Z.zip
 
 ```text
 format=1
-mod_version=0.1.0
+mod_version=0.2.0
 loader_owned=1
 owned_file=winhttp.dll
 owned_file=doorstop_config.ini

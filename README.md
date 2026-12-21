@@ -4,15 +4,16 @@
 
 不替换 `Assembly-CSharp.dll`，不写注册表，不需要管理员权限；以普通 zip + 纯文本 `.bat` 安装/卸载。
 
-> 当前为 v0.1.0 MVP。已在 GS2 中文流程上完成运行期验收；未判项（GS1/GS3、英文、skip/auto、滚动位移实测等）见 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
+> 当前为 v0.2.0。已在 GS2 中文流程上完成键鼠与 Xbox 360 手柄运行期验收。未判项（GS1/GS3、英文、skip/auto、鼠标滚轮位移实测等）见 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
 
 ## 功能
 
 - 按 `F1` 打开/关闭对话历史覆盖层，`Esc` 在历史打开时关闭。
+- 支持手柄（复用游戏 InControl）：`L3` 打开/关闭历史，`B` 在历史打开时关闭；右摇杆/十字键、`LB`/`RB` 滚动与翻页。
 - 自动捕获已完成的对话页；打开历史时补抓当前进行中的页面。
 - 显示说话人名称（复用原游戏 `sprite_name` 映射，遵循隐藏名牌规则）。
-- 支持滚轮、方向键、`W`/`S`、`PageUp`/`PageDown`、`Home`/`End` 滚动。
-- 历史打开时暂停 `GSMain.MainLoop` 并拦截键盘/鼠标/触摸输入，关闭后恢复；关闭键 `F1`/`Esc` 不会穿透打开法庭记录或暂停菜单。
+- 支持滚轮、方向键、`W`/`S`、`PageUp`/`PageDown`、`Home`/`End` 滚动，以及手柄右摇杆/十字键和 `LB`/`RB` 翻页。
+- 历史打开时暂停 `GSMain.MainLoop` 并拦截键盘/鼠标/触摸/手柄输入，关闭后恢复；关闭键 `F1`/`Esc`/手柄 `L3`/`B` 不会穿透打开法庭记录、暂停菜单或触发游戏取消。
 - 历史仅保存在内存中，切换到新章节时清空；不修改游戏存档。
 
 ## 键位
@@ -32,6 +33,18 @@ MOD 默认使用未被原版默认绑定的 `F1` 开关历史，避免抢占 `Ta
 - `Esc`：历史打开时关闭历史；历史关闭时仍打开游戏原本的设置/暂停菜单。
 - 历史关闭时，`Tab` / `Esc` 仍按游戏默认行为工作。
 - 可通过配置 `General.ToggleKey` 改成其他 `KeyCode` 名称。
+
+手柄（Xbox 360 / XInput，沿用游戏 InControl `InputManager.ActiveDevice`）：
+
+| 手柄输入 | 行为 |
+|---|---|
+| `L3`（左摇杆按下，`LeftStickButton`） | 打开 / 关闭对话历史（原版手柄剧情默认动作未绑定 `KeyType.StickL`） |
+| `B`（`Action2`） | 历史打开时关闭历史 |
+| 右摇杆上下 | 连续滚动历史 |
+| 十字键上 / 下 | 单步滚动（按住连发） |
+| `LB` / `RB` | 上 / 下翻页 |
+
+历史打开时按手柄 `A`、十字键或摇杆不会推进底层对话；用 `B` 或 `L3` 关闭后，抑制会持续到关闭键释放并覆盖至少 2 帧/0.1 秒，再恢复游戏手柄输入。
 
 ## 安装
 
@@ -56,7 +69,7 @@ MOD 默认使用未被原版默认绑定的 `F1` 开关历史，避免抢占 `Ta
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
-| `General.ToggleKey` | `F1` | 打开/关闭历史的 `KeyCode` 名称（原版默认 Tab/Esc 已被占用） |
+| `General.ToggleKey` | `F1` | 键盘打开/关闭历史的 `KeyCode` 名称（原版默认 Tab/Esc 已被占用；手柄映射固定） |
 | `History.MaxEntries` | `200` | 内存中最多保留的对话页数 |
 | `History.MaxChars` | `30000` | 历史正文最大字符数 |
 | `UI.FontSize` | `34` | 历史正文字号 |
@@ -77,10 +90,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 `
 打包发布 zip（会校验 BepInEx zip 的固定 sha256）：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack.ps1 -Version 0.1.0
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack.ps1 -Version 0.2.0
 ```
 
-输出：`work\dist\PWAAT-DialogueHistory-v0.1.0.zip`（`work/` 被 gitignore）。
+输出：`work\dist\PWAAT-DialogueHistory-v0.2.0.zip`（`work/` 被 gitignore）。
 
 ## 验证
 
@@ -88,11 +101,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack.ps1 -Version 0.1.
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-loader.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-dialogue.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-history.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-gamepad.ps1
 ```
 
 - `verify-loader.ps1`：启动 `work/game-run` 副本，检查 BepInEx 日志中插件 `LOADED` 标记与进程存活；`-DisablePlugin` 为必 FAIL 负例。
 - `verify-dialogue.ps1`：检查日志中 `CAPTURE` 记录及非空行数。
 - `verify-history.ps1`：检查日志中 `UI_OPEN`/`UI_CLOSE` 与历史条目数。
+- `verify-gamepad.ps1`：检查日志中手柄来源的 `UI_OPEN`/`UI_CLOSE`（`source=gamepad`）与顺序。
 
 历史界面显示、输入隔离与关闭键修复另由人工 lane（renthuman）在打包安装副本上验收，记录见 [`docs/facts.md`](docs/facts.md) 与 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
 

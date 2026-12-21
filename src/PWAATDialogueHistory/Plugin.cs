@@ -4,6 +4,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using InControl;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,7 @@ namespace PWAATDialogueHistory
     {
         public const string PluginGuid = "com.pwaat.dialoguehistory";
         public const string PluginName = "PWAAT Dialogue History";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.2.0";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -82,14 +83,25 @@ namespace PWAATDialogueHistory
             {
                 if (Input.GetKeyDown(toggleKey))
                 {
-                    if (Overlay.IsOpen) CloseHistory(toggleKey);
-                    else OpenHistory();
+                    if (Overlay.IsOpen) CloseHistory(toggleKey, InputControlType.None);
+                    else OpenHistory("keyboard");
+                    return;
+                }
+                if (GamepadInput.IsTogglePressed())
+                {
+                    if (Overlay.IsOpen) CloseHistory(KeyCode.None, GamepadInput.ToggleButton);
+                    else OpenHistory("gamepad");
                     return;
                 }
                 if (!Overlay.IsOpen) return;
                 if (Input.GetKeyDown(KeyCode.Escape))
                 {
-                    CloseHistory(KeyCode.Escape);
+                    CloseHistory(KeyCode.Escape, InputControlType.None);
+                    return;
+                }
+                if (GamepadInput.IsClosePressed())
+                {
+                    CloseHistory(KeyCode.None, GamepadInput.CloseButton);
                     return;
                 }
                 Overlay.HandleScrollInput();
@@ -100,13 +112,13 @@ namespace PWAATDialogueHistory
             }
         }
 
-        internal void OpenHistory()
+        internal void OpenHistory(string source)
         {
             try
             {
                 Store.CaptureCurrentPage();
                 Overlay.Open(GetGameFont(), GetCurrentLanguage());
-                Log.LogInfo("[PWAATDialogueHistory] UI_OPEN entries=" + Store.Count);
+                Log.LogInfo("[PWAATDialogueHistory] UI_OPEN entries=" + Store.Count + " source=" + source);
             }
             catch (Exception ex)
             {
@@ -114,16 +126,17 @@ namespace PWAATDialogueHistory
             }
         }
 
-        internal void CloseHistory(KeyCode closedByKey)
+        internal void CloseHistory(KeyCode closedByKey, InputControlType closedByGamepadButton)
         {
             try
             {
-                Overlay.Close(closedByKey);
+                Overlay.Close(closedByKey, closedByGamepadButton);
                 if (TouchSystem.instance != null)
                 {
                     TouchSystem.instance.TouchReset();
                 }
-                Log.LogInfo("[PWAATDialogueHistory] UI_CLOSE entries=" + Store.Count);
+                string source = closedByGamepadButton != InputControlType.None ? "gamepad" : "keyboard";
+                Log.LogInfo("[PWAATDialogueHistory] UI_CLOSE entries=" + Store.Count + " source=" + source);
             }
             catch (Exception ex)
             {

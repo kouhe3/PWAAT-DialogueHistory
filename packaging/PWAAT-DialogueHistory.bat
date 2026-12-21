@@ -54,7 +54,7 @@ if "%SHARED_INSTALL%"=="1" (
 
 mkdir "%MANIFEST_DIR%" >nul 2>nul
 >"%MANIFEST%" echo format=1
->>"%MANIFEST%" echo mod_version=0.1.0
+>>"%MANIFEST%" echo mod_version=0.2.0
 >>"%MANIFEST%" echo loader_owned=%LOADER_OWNED%
 
 for /f "usebackq delims=" %%F in ("%FILES_LIST%") do (
@@ -76,7 +76,7 @@ if defined SUM_HASH >>"%MANIFEST%" echo owned_hash=SHA256SUMS.txt^|!SUM_HASH!
 if exist "%PAYLOAD%" rmdir /s /q "%PAYLOAD%" >nul 2>nul
 echo Installed PWAAT Dialogue History.
 if "%SHARED_INSTALL%"=="1" echo Existing BepInEx detected: installed plugin only.
-echo Press F1 in the game to open dialogue history.
+echo Press F1 or gamepad L3 in the game to open dialogue history.
 exit /b 0
 
 :install_one

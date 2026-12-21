@@ -24,6 +24,7 @@ $refs = @(
     (Join-Path $managed 'UnityEngine.TextRenderingModule.dll'),
     (Join-Path $managed 'UnityEngine.IMGUIModule.dll'),
     (Join-Path $managed 'Assembly-CSharp.dll'),
+    (Join-Path $managed 'Assembly-CSharp-firstpass.dll'),
     (Join-Path $core 'BepInEx.dll'),
     (Join-Path $core '0Harmony.dll')
 )

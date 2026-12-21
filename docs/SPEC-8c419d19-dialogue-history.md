@@ -5,12 +5,12 @@
 
 ## 1. 定义域
 
-- 插件源码：`src/PWAATDialogueHistory/Plugin.cs`、`DialogueHistoryStore.cs`、`HistoryOverlay.cs`、`Patches.cs`、`SpeakerNameTable.cs`。
-- 构建/验证：`tools/build.ps1`、`tools/verify-loader.ps1`、`tools/verify-dialogue.ps1`、`tools/verify-history.ps1`、`tools/pack.ps1`。
+- 插件源码：`src/PWAATDialogueHistory/Plugin.cs`、`DialogueHistoryStore.cs`、`HistoryOverlay.cs`、`Patches.cs`、`SpeakerNameTable.cs`、`GamepadInput.cs`。
+- 构建/验证：`tools/build.ps1`、`tools/verify-loader.ps1`、`tools/verify-dialogue.ps1`、`tools/verify-history.ps1`、`tools/verify-gamepad.ps1`、`tools/pack.ps1`。
 - 分发：`packaging/PWAAT-DialogueHistory.bat`、`packaging/README.txt`。
 - Oracle：原版游戏目录 `C:\GEIMU\Phoenix Wright - Ace Attorney Trilogy`（只读，`Assembly-CSharp.dll` = `8c419d19...`、`version.dll` = `5945185a...`）；测试副本 `work/game-run`、`work/game-package-test`。
 - 游戏运行环境：Unity 2017.4.8f1 x86 + BepInEx 5.4.23.5 x86 + HarmonyX。
-- 默认键位：MOD `ToggleKey = F1`；原版 `Tab = 法庭记录`（`KeyType.R`/`ITEM_RECORD`）、`Escape = 设置/暂停菜单`（`KeyType.Start`/`ITEM_OPTION`）、`Return = 决定`、`Backspace = 取消`。历史关闭时 Tab/Esc 仍归游戏；F1 未被原版默认绑定。
+- 默认键位：MOD 键盘 `ToggleKey = F1`、手柄 `L3` 开关，`Esc`/手柄 `B` 在历史打开时关闭；原版 `Tab = 法庭记录`（`KeyType.R`/`ITEM_RECORD`）、`Escape = 设置/暂停菜单`（`KeyType.Start`/`ITEM_OPTION`）、`Return = 决定`、`Backspace = 取消`。历史关闭时 Tab/Esc 仍归游戏；F1 未被原版默认绑定，手柄 `LeftStickButton` 对应原版 `KeyType.StickL`（默认表为空）。
 
 ## 2. 可复现现状
 
@@ -24,7 +24,10 @@
 | 历史负例（标题画面） | `tools/verify-history.ps1 -GameDir work/game-run` | `ui_open=0 ui_close=0` → FAIL（exit 1） |
 | 输入隔离/恢复 | renthuman 最终验收（打包安装副本） | `status=done checked_all=1 checklist="1,1,1,1,1"`：打开时回车/点击不推进；F1/Esc 关闭不打开法庭记录/暂停菜单；关闭后回车可推进 |
 | 默认键位避让 | renthuman（打包安装副本，配置 `ToggleKey = F1`） | `checked_all=1 checklist="1,1,1,1,1"`：F1 开/关历史无游戏菜单；历史中 Esc 关闭无菜单；历史关闭后 Tab 打开法庭记录、Esc 打开游戏设置/暂停菜单 |
+| 手柄适配（Xbox 360） | renthuman（`work/game-run`，v0.2.0 源码构建）+ `tools/verify-gamepad.ps1` | `state=done status=done checked_all=1 checklist="1,1,1,1,1,1,1"`：L3 打开、A 不推进底层、右摇杆/十字键滚动、LB/RB 翻页、B 关闭无菜单、L3 再开/关、关闭后 A 推进；日志 `gamepad_open=6 gamepad_close=6 history_entries=9 ordered=True` → PASS |
+| 手柄负例（无手柄手势） | `tools/verify-gamepad.ps1 -LogPath work\logs\package-f1-positive.log` | `gamepad_open=0 gamepad_close=0 history_entries=0 ordered=False` → FAIL（exit 1） |
 | 打包 | `tools/pack.ps1 -Version 0.1.0` | `PWAAT-DialogueHistory-v0.1.0.zip` 614351 bytes，sha256 `19145cab1544a6d6256abb8dda5a57c35ce213efb6e30e4e4db48fefb843c71e`；stage `sha256sum -c SHA256SUMS.txt` 全部 OK |
+| 打包（v0.2.0 手柄版） | `tools/pack.ps1 -Version 0.2.0` | `PWAAT-DialogueHistory-v0.2.0.zip` 602337 bytes，sha256 `5a4739f941da6f0b7a7b55ca0b4cf50399b5f36145b59740bab3fff42248a9e2`；stage `sha256sum -c SHA256SUMS.txt` 全部 OK |
 | 安装/卸载（真实副本） | 解压 zip → `call PWAAT-DialogueHistory.bat` → 测试 → `call PWAAT-DialogueHistory.bat --uninstall` | 安装后 `payload/` 删除、插件加载 LOADED；卸载后副本与原版游戏目录 8062 个文件路径/大小/sha256 完全一致；`.bat` 自删 |
 | 安装/卸载边界（dummy 目录） | 空格/中文路径、已有共享 BepInEx + 其他插件、winhttp 冲突 | 空格/中文路径成功；共享安装只复制插件且卸载保留其他插件/核心/winhttp；冲突时零改动并报错 |
 | 原始资源不变 | 对比 `work/backup/systemdata.orig` 与原始 DLL | 测试后恢复存档 sha256 `7622fcd75d44d448cee0c2f1be0a5db7d77aaa20e7fb5ad662d46cd465c8e48d`；原版 `Assembly-CSharp.dll` `8c419d19...`、`version.dll` `5945185a...` 未变 |
@@ -38,6 +41,7 @@
 | T03 历史覆盖层 | 判定（固定人工输入 + 日志 `UI_OPEN/UI_CLOSE` + 截图/ checklist） | 正例 1 / 负例 1（标题画面无标记） | F03 |
 | T04 输入暂停/恢复 | 人工 checklist 5 项 + 日志事件顺序 | 正例 1（5/5 勾选）/ 未见失败负例（缺 input patch 时 checklist 应不通过） | F04 |
 | T05 默认键位避让 | 人工 checklist 5 项 + 日志 `UI_OPEN/UI_CLOSE` | 正例 1（5/5 勾选，F1 开关/Esc 关闭/Tab 归游戏） | F05 |
+| T06 手柄适配 | 判定（日志 `UI_OPEN/UI_CLOSE source=gamepad` + 顺序）+ renthuman checklist 7 项 | 正例 1（7/7 勾选，gamepad_open=6/gamepad_close=6）；负例 1（无 gamepad 日志，FAIL） | F06 |
 
 ## 4. 不可判项与回流条件
 
@@ -46,12 +50,11 @@
 | 滚轮/方向键滚动在游戏内实际位移 | `unmeasured`（代码实现；最终 renthuman checklist 未单独勾选滚动） | 增加固定人工 lane：历史条目溢出屏幕，滚动后用截图/人工确认首尾内容；或注入合成输入测试 `HandleScrollInput` |
 | GS1 / GS3 运行时捕获与名称映射 | `unmeasured`（只在 GS2 中文实测；GS3 映射表按 `sprite_no_` 逻辑实现） | 用 renthuman 分别在 GS1/GS3 进入对话并检查 `CAPTURE speaker=` 与画面 |
 | 英文/日文/其他语言、skip/auto、选项记录、跨存档 sidecar | `unmeasured` / 非 MVP | 每项固定输入 + 日志/截图判据后再入台账 |
-| 手柄按键映射 | 未实现/未判 | 后续需求明确并补人工 lane |
 | 部分页去重（`IsPartial` 在慢速逐字/循环脚本下） | `unmeasured` | 构造逐字显示中打开历史再关闭的固定序列 + 日志唯一性断言 |
 | 安装器在非 Windows/受限 PATH/无 PowerShell 的场景 | 未判 | 目标环境说明或补兼容性测试 |
 
 ## 5. 失效条件
 
-- 游戏更新导致 `PWAAT_Data\Managed\Assembly-CSharp.dll` sha256 变化，或 `MessageSystem.CodeProc_02`、`GSMain.MainLoop`、`padCtrl.GetKey*`、`InputCtrl.GetKey*`、`messageBoardCtrl.line_list` / `sprite_name` 签名/字段变化。
+- 游戏更新导致 `PWAAT_Data\Managed\Assembly-CSharp.dll` sha256 变化，或 `MessageSystem.CodeProc_02`、`GSMain.MainLoop`、`padCtrl.GetKey*`、`InputCtrl.GetKey*`、`messageBoardCtrl.line_list` / `sprite_name` 签名/字段变化；`Assembly-CSharp-firstpass.dll` 的 InControl `InputManager.ActiveDevice`/`InputControlType`/`InputDevice` 控键接口变化。
 - BepInEx x86 包版本或 sha256 改变（当前固定 `37651c79e40d6f909572a4f461ac25350bb3ef8fe7fbd29f1aa8791a33b84c82`）。
 - 游戏 UI 字体/Canvas 缩放行为、或 Windows `cmd.exe` 批处理/自删行为变化。
