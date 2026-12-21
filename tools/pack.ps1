@@ -58,6 +58,7 @@ $batText = $batText -replace "`r`n", "`n"
 $batText = $batText -replace "`n", "`r`n"
 [IO.File]::WriteAllText($batDst, $batText, [Text.Encoding]::ASCII)
 Copy-Item -LiteralPath (Join-Path $repo 'packaging\README.txt') -Destination (Join-Path $stage 'README.txt') -Force
+Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
 
 $hashLines = New-Object System.Collections.Generic.List[string]
 $allFiles = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object FullName

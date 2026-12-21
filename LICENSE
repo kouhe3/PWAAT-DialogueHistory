@@ -1,0 +1,53 @@
+# PWAAT Dialogue History — Hybrid License / 混合许可证
+
+Copyright (c) 2026 kouhe3
+
+This project uses a hybrid license. The MIT License below applies only to the original code of this project. Game assets and game content remain the property of CAPCOM CO., LTD. and are not licensed under the MIT License. Third-party components remain under their own licenses.
+
+本项目采用混合许可证：原创代码使用 MIT License；游戏资产与游戏内容（角色、姓名、对话、图像、音频、商标等）的版权归 CAPCOM CO., LTD. 所有，不适用 MIT License；第三方组件遵循各自许可证。
+
+## 1. Original Code — MIT License / 原创代码
+
+Applies to the original source code, project scripts, and documentation authored for this project (including `src/PWAATDialogueHistory/`, `tools/`, `packaging/`, `docs/`, and `README.md`), excluding third-party components and game content.
+
+MIT License
+
+Copyright (c) 2026 kouhe3
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## 2. Game Assets and Game Content / 游戏资产与游戏内容
+
+Phoenix Wright: Ace Attorney Trilogy and all game assets and game content — including but not limited to characters, names, dialogue, story text, images, audio, trademarks, and other game materials — are owned by CAPCOM CO., LTD. and remain subject to the game's copyright notice:
+
+©CAPCOM CO., LTD. 2014, 2019 ALL RIGHTS RESERVED.
+
+The MIT License above does not apply to any game assets or game content, and nothing in this repository grants any right to redistribute game assets. This is an unofficial fan-made mod and is not affiliated with or endorsed by CAPCOM CO., LTD. You must own a lawful copy of the game to use it.
+
+游戏资产与游戏内容（包括但不限于角色、姓名、对话、剧情文本、图像、音频、商标及其他游戏素材）的版权归 CAPCOM CO., LTD. 所有，继承游戏版权声明：
+
+©CAPCOM CO., LTD. 2014, 2019 ALL RIGHTS RESERVED.
+
+上述 MIT License 不适用于任何游戏资产或游戏内容；本仓库不授予分发游戏素材的权利。本项目是非官方 MOD，与 CAPCOM CO., LTD. 无关联，亦未获其认可；使用前请确保拥有游戏的合法副本。
+
+## 3. Third-Party Components / 第三方组件
+
+Third-party components included in release packages or referenced by this project are not relicensed under the MIT License and remain under their respective licenses. In particular, BepInEx 5.4.23.5 x86 is distributed under LGPL-2.1, and the third-party libraries bundled with it remain under their own licenses; see the BepInEx project for details.
+
+发布包中包含或本项目引用的第三方组件不适用上述 MIT License，仍遵循各自许可证。特别是 BepInEx 5.4.23.5 x86 采用 LGPL-2.1，其捆绑的第三方库仍遵循各自许可证，详见 BepInEx 项目。

@@ -72,6 +72,8 @@ call :get_sha256 "%ROOT%README.txt" README_HASH
 if defined README_HASH >>"%MANIFEST%" echo owned_hash=README.txt^|!README_HASH!
 call :get_sha256 "%ROOT%SHA256SUMS.txt" SUM_HASH
 if defined SUM_HASH >>"%MANIFEST%" echo owned_hash=SHA256SUMS.txt^|!SUM_HASH!
+call :get_sha256 "%ROOT%LICENSE" LICENSE_HASH
+if defined LICENSE_HASH >>"%MANIFEST%" echo owned_hash=LICENSE^|!LICENSE_HASH!
 
 if exist "%PAYLOAD%" rmdir /s /q "%PAYLOAD%" >nul 2>nul
 echo Installed PWAAT Dialogue History.

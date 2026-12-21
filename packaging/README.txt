@@ -47,6 +47,14 @@ BepInEx\plugins\PWAATDialogueHistory.dll，不覆盖已有核心和其他插件�
   https://github.com/BepInEx/BepInEx
 - 说话人名称映射参考社区 MOD DONOKO 的 name.csv 并做了隐藏名牌规则修正。
 
+许可证
+- 本项目采用混合许可证（完整条款见包内 LICENSE）：
+  - 原创代码使用 MIT License，Copyright (c) 2026 kouhe3。
+  - 游戏资产与游戏内容继承游戏版权声明：
+    ©CAPCOM CO., LTD. 2014, 2019 ALL RIGHTS RESERVED.
+    不适用 MIT License；本项目为非官方 MOD，与 CAPCOM CO., LTD. 无关联。
+  - 第三方组件（如 BepInEx 5.4.23.5 x86，LGPL-2.1）遵循各自许可证。
+
 限制（MVP）
 - 历史按章节保存在内存中，不跨存档/重启持久化。
 - 手柄映射固定为 L3 开关、B 关闭、右摇杆/十字键滚动、LB/RB 翻页（不抢占原版剧情手柄默认键）。

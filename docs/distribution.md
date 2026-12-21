@@ -19,6 +19,7 @@
 ```text
 PWAAT-DialogueHistory-vX.Y.Z.zip
 ├─ README.txt
+├─ LICENSE
 ├─ SHA256SUMS.txt
 ├─ PWAAT-DialogueHistory.bat
 └─ payload/
@@ -29,7 +30,7 @@ PWAAT-DialogueHistory-vX.Y.Z.zip
       └─ plugins/PWAATDialogueHistory.dll
 ```
 
-- `SHA256SUMS.txt` 覆盖 `payload/` 内的文件和 `PWAAT-DialogueHistory.bat`，发布页同时给出 zip 本身的 sha256。
+- `SHA256SUMS.txt` 覆盖 `payload/` 内的文件、`PWAAT-DialogueHistory.bat`、`README.txt` 和 `LICENSE`，发布页同时给出 zip 本身的 sha256。
 - `PWAAT-DialogueHistory.bat` 是纯文本批处理，安装和卸载共用；使用 `xcopy`/`robocopy`、`del`、`certutil` 等系统自带命令，不使用 base64、`-EncodedCommand` 或内嵌二进制。
 - `payload/` 只作为解压后的临时暂存目录，安装成功后删除。
 
@@ -42,7 +43,7 @@ PWAAT-DialogueHistory-vX.Y.Z.zip
    - 已存在可用的 BepInEx（`winhttp.dll` + `BepInEx\core\`）：不覆盖 loader、核心或配置，只复制 `BepInEx\plugins\PWAATDialogueHistory.dll`，清单标记 `loader_owned=0`。
    - 只有部分 loader 文件、架构/版本不明，或已存在 `BepInEx\plugins\PWAATDialogueHistory.dll` 但无清单：中止并给出明确提示，不覆盖未知文件。
 4. 复制文件并把本次创建的文件、创建的目录、loader 归属写入 `.pwaat-dialogue-history\manifest.txt`。
-5. 删除暂存的 `payload/` 目录；`PWAAT-DialogueHistory.bat` 留在游戏根目录作为卸载入口。`README.txt` 和 `SHA256SUMS.txt` 留在根目录，卸载时若哈希仍与发布包一致则一并删除。
+5. 删除暂存的 `payload/` 目录；`PWAAT-DialogueHistory.bat` 留在游戏根目录作为卸载入口。`README.txt`、`LICENSE` 和 `SHA256SUMS.txt` 留在根目录，卸载时若哈希仍与发布包一致则一并删除。
 
 ## 安装清单
 
@@ -71,7 +72,7 @@ created_dir=BepInEx\core
    - 只删除清单中列出且已经为空的 `created_dir`；
    - `loader_owned=0` 时绝不删除 `winhttp.dll`、`doorstop_config.ini` 或 `BepInEx\core\`，只移除本 MOD 自有文件；
    - `loader_owned=1` 时，如果 `BepInEx\plugins\` 或 `BepInEx\config\` 中还有第三方文件，保留共享 loader 并提示；否则连 loader 和核心一起清理。
-3. 删除 `.pwaat-dialogue-history\` 清单目录；`README.txt`、`SHA256SUMS.txt` 仅在其哈希与发布包一致时删除，避免误删玩家文件。
+3. 删除 `.pwaat-dialogue-history\` 清单目录；`README.txt`、`LICENSE`、`SHA256SUMS.txt` 仅在其哈希与发布包一致时删除，避免误删玩家文件。
 4. 删除本 MOD 的配置和历史缓存；不触碰存档目录和游戏原文件。
 5. 最后延迟自删 `PWAAT-DialogueHistory.bat`（已用 `ping` 避免 PATH 上的 GNU `timeout` 冲突）：
    ```bat

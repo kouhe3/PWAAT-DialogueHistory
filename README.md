@@ -119,6 +119,7 @@ packaging/                  用户侧 zip 内容：.bat 安装/卸载器、READM
 tools/                      构建、打包、日志验证脚本
 docs/                       分发方案、台账 facts、as-built SPEC、face-spaghetti 配置
 tasks/                      MVP 计划与 todo
+LICENSE                     混合许可证（原创代码 MIT + 游戏资产 CAPCOM 版权声明）
 work/                       一次性测试副本/构建产物（gitignored）
 ```
 
@@ -133,4 +134,10 @@ work/                       一次性测试副本/构建产物（gitignored）
 - [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.5 x86（含 HarmonyX），LGPL-2.1。
 - 说话人名称映射参考社区 MOD DONOKO 的 `name.csv`，并修正了隐藏名牌规则（`in_name_no == 0`）。
 
-第三方组件遵循各自许可证；本仓库自有代码尚未声明许可证。
+## 许可证
+
+本项目采用混合许可证，完整条款见 [`LICENSE`](LICENSE)：
+
+- **原创代码**（`src/PWAATDialogueHistory/`、`tools/`、`packaging/` 中的自有源码与脚本）：MIT License，Copyright (c) 2026 kouhe3。
+- **游戏资产与游戏内容**（角色、姓名、对话、图像、音频、商标等）：继承游戏版权声明 `©CAPCOM CO., LTD. 2014, 2019 ALL RIGHTS RESERVED.`，不适用 MIT License；本项目为非官方 MOD，与 CAPCOM CO., LTD. 无关联。
+- **第三方组件**：BepInEx 5.4.23.5 x86 等遵循各自许可证（BepInEx 为 LGPL-2.1），不在本项目 MIT 授权范围内。
