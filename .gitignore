@@ -1,0 +1,8 @@
+# face-spaghetti: scratch/probe directory, root-anchored only.
+/work/
+
+# Local build outputs (root-anchored; don't hide nested source fixtures).
+/.vs/
+/bin/
+/obj/
+*.user

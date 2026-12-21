@@ -1,0 +1,22 @@
+# Repository-wide line ending policy: LF in index and working tree on all hosts.
+* text=auto eol=lf
+
+# Windows-only launchers/scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets and build artifacts: never EOL-convert.
+*.dll binary
+*.pdb binary
+*.exe binary
+*.zip binary
+*.7z binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.lnk binary
+*.wav binary
+*.ogg binary
+*.mp3 binary

@@ -1,0 +1,54 @@
+# As-built SPEC：游戏内对话历史 MOD
+
+> 基座：仓库尚无 commit；按 oracle 指纹取 `Assembly-CSharp.dll` sha256 前 9 位 `8c419d19`（完整 `8c419d19c86812497cabf9e29b2c87651156a2d705176dadbfec9b066747d15f`）。
+> 本文件只记录已证事实与不可判项；实现目标见 `tasks/plan.md`，分发方案见 `docs/distribution.md`。
+
+## 1. 定义域
+
+- 插件源码：`src/PWAATDialogueHistory/Plugin.cs`、`DialogueHistoryStore.cs`、`HistoryOverlay.cs`、`Patches.cs`、`SpeakerNameTable.cs`。
+- 构建/验证：`tools/build.ps1`、`tools/verify-loader.ps1`、`tools/verify-dialogue.ps1`、`tools/verify-history.ps1`、`tools/pack.ps1`。
+- 分发：`packaging/PWAAT-DialogueHistory.bat`、`packaging/README.txt`。
+- Oracle：原版游戏目录 `C:\GEIMU\Phoenix Wright - Ace Attorney Trilogy`（只读，`Assembly-CSharp.dll` = `8c419d19...`、`version.dll` = `5945185a...`）；测试副本 `work/game-run`、`work/game-package-test`。
+- 游戏运行环境：Unity 2017.4.8f1 x86 + BepInEx 5.4.23.5 x86 + HarmonyX。
+
+## 2. 可复现现状
+
+| 项目 | 命令 | 实测结果 |
+|---|---|---|
+| 插件加载 | `tools/verify-loader.ps1 -GameDir work/game-run` | `log_exists=True chainloader_started=True loaded=True patched=True process_alive_after_8s=True` → PASS（exit 0） |
+| 加载负例 | `tools/verify-loader.ps1 -GameDir work/game-run -DisablePlugin` | `loaded=False patched=False` → FAIL（exit 1） |
+| 对话页捕获 | `tools/verify-dialogue.ps1 -GameDir work/game-package-test` | `captures=2 valid_captures=2` → PASS；探针 run 曾捕获 GS2 5 页（含 1–2 行中文、说话人成步堂/真宵）；2 行/25 字为最大实测页 |
+| 捕获负例（标题画面） | `tools/verify-dialogue.ps1 -GameDir work/game-run` | `captures=0 valid_captures=0` → FAIL（exit 1） |
+| 历史覆盖层 | `tools/verify-history.ps1 -GameDir work/game-package-test` | `ui_open=2 ui_close=2 history_entries=2 ordered=True` → PASS；renthuman 最终验收 `checked_all=1 checklist="1,1,1,1,1"` |
+| 历史负例（标题画面） | `tools/verify-history.ps1 -GameDir work/game-run` | `ui_open=0 ui_close=0` → FAIL（exit 1） |
+| 输入隔离/恢复 | renthuman 最终验收（打包安装副本） | `status=done checked_all=1 checklist="1,1,1,1,1"`：打开时回车/点击不推进；Tab/Esc 关闭不打开法庭记录/暂停菜单；关闭后回车可推进 |
+| 打包 | `tools/pack.ps1 -Version 0.1.0` | `PWAAT-DialogueHistory-v0.1.0.zip` 614130 bytes，sha256 `d7b3d3f2dd84b11271703de8996cb08c1233261bea1f08aa73de80aeba908f17`；stage `sha256sum -c SHA256SUMS.txt` 全部 OK |
+| 安装/卸载（真实副本） | 解压 zip → `call PWAAT-DialogueHistory.bat` → 测试 → `call PWAAT-DialogueHistory.bat --uninstall` | 安装后 `payload/` 删除、插件加载 LOADED；卸载后副本与原版游戏目录 8062 个文件路径/大小/sha256 完全一致；`.bat` 自删 |
+| 安装/卸载边界（dummy 目录） | 空格/中文路径、已有共享 BepInEx + 其他插件、winhttp 冲突 | 空格/中文路径成功；共享安装只复制插件且卸载保留其他插件/核心/winhttp；冲突时零改动并报错 |
+| 原始资源不变 | 对比 `work/backup/systemdata.orig` 与原始 DLL | 测试后恢复存档 sha256 `7622fcd75d44d448cee0c2f1be0a5db7d77aaa20e7fb5ad662d46cd465c8e48d`；原版 `Assembly-CSharp.dll` `8c419d19...`、`version.dll` `5945185a...` 未变 |
+
+## 3. 判据
+
+| lane | 判据形态 | 规模 | fact id |
+|---|---|---|---|
+| T01 加载 | 判定（日志标记 + 进程存活） | 正例 1 / 负例 1（禁用插件） | F01 |
+| T02 对话捕获 | 判定（固定人工输入 + 日志 `CAPTURE lines>=1`） | 正例 1（多页捕获）/ 负例 1（标题画面 0 捕获） | F02 |
+| T03 历史覆盖层 | 判定（固定人工输入 + 日志 `UI_OPEN/UI_CLOSE` + 截图/ checklist） | 正例 1 / 负例 1（标题画面无标记） | F03 |
+| T04 输入暂停/恢复 | 人工 checklist 5 项 + 日志事件顺序 | 正例 1（5/5 勾选）/ 未见失败负例（缺 input patch 时 checklist 应不通过） | F04 |
+
+## 4. 不可判项与回流条件
+
+| 未判项 | 当前状态 | 回流条件 |
+|---|---|---|
+| 滚轮/方向键滚动在游戏内实际位移 | `unmeasured`（代码实现；最终 renthuman checklist 未单独勾选滚动） | 增加固定人工 lane：历史条目溢出屏幕，滚动后用截图/人工确认首尾内容；或注入合成输入测试 `HandleScrollInput` |
+| GS1 / GS3 运行时捕获与名称映射 | `unmeasured`（只在 GS2 中文实测；GS3 映射表按 `sprite_no_` 逻辑实现） | 用 renthuman 分别在 GS1/GS3 进入对话并检查 `CAPTURE speaker=` 与画面 |
+| 英文/日文/其他语言、skip/auto、选项记录、跨存档 sidecar | `unmeasured` / 非 MVP | 每项固定输入 + 日志/截图判据后再入台账 |
+| 手柄按键映射 | 未实现/未判 | 后续需求明确并补人工 lane |
+| 部分页去重（`IsPartial` 在慢速逐字/循环脚本下） | `unmeasured` | 构造逐字显示中打开历史再关闭的固定序列 + 日志唯一性断言 |
+| 安装器在非 Windows/受限 PATH/无 PowerShell 的场景 | 未判 | 目标环境说明或补兼容性测试 |
+
+## 5. 失效条件
+
+- 游戏更新导致 `PWAAT_Data\Managed\Assembly-CSharp.dll` sha256 变化，或 `MessageSystem.CodeProc_02`、`GSMain.MainLoop`、`padCtrl.GetKey*`、`InputCtrl.GetKey*`、`messageBoardCtrl.line_list` / `sprite_name` 签名/字段变化。
+- BepInEx x86 包版本或 sha256 改变（当前固定 `37651c79e40d6f909572a4f461ac25350bb3ef8fe7fbd29f1aa8791a33b84c82`）。
+- 游戏 UI 字体/Canvas 缩放行为、或 Windows `cmd.exe` 批处理/自删行为变化。
