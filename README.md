@@ -4,7 +4,7 @@
 
 不替换 `Assembly-CSharp.dll`，不写注册表，不需要管理员权限；以普通 zip + 纯文本 `.bat` 安装/卸载。
 
-> 当前为 v0.2.0。已在 GS2 中文流程上完成键鼠与 Xbox 360 手柄运行期验收。未判项（GS1/GS3、英文、skip/auto、鼠标滚轮位移实测等）见 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
+> 当前为 v0.2.1。已在 GS1/GS2 中文流程上完成键鼠与 Xbox 360 手柄运行期验收；v0.2.1 修复名牌为 `???` 的发言在历史中缺少姓名行。未判项（GS3、英文、skip/auto、鼠标滚轮位移实测等）见 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
 
 ## 功能
 
@@ -90,10 +90,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 `
 打包发布 zip（会校验 BepInEx zip 的固定 sha256）：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack.ps1 -Version 0.2.0
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack.ps1 -Version 0.2.1
 ```
 
-输出：`work\dist\PWAAT-DialogueHistory-v0.2.0.zip`（`work/` 被 gitignore）。
+输出：`work\dist\PWAAT-DialogueHistory-v0.2.1.zip`（`work/` 被 gitignore）。
 
 ## 验证
 
@@ -102,12 +102,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-loader.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-dialogue.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-history.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-gamepad.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-speaker-names.ps1
 ```
 
 - `verify-loader.ps1`：启动 `work/game-run` 副本，检查 BepInEx 日志中插件 `LOADED` 标记与进程存活；`-DisablePlugin` 为必 FAIL 负例。
 - `verify-dialogue.ps1`：检查日志中 `CAPTURE` 记录及非空行数。
 - `verify-history.ps1`：检查日志中 `UI_OPEN`/`UI_CLOSE` 与历史条目数。
 - `verify-gamepad.ps1`：检查日志中手柄来源的 `UI_OPEN`/`UI_CLOSE`（`source=gamepad`）与顺序。
+- `verify-speaker-names.ps1`：编译并运行 `SpeakerNameTable` 断言，检查 `???` 名牌映射、隐藏名牌和普通姓名未被破坏。
 
 历史界面显示、输入隔离与关闭键修复另由人工 lane（renthuman）在打包安装副本上验收，记录见 [`docs/facts.md`](docs/facts.md) 与 [`docs/SPEC-8c419d19-dialogue-history.md`](docs/SPEC-8c419d19-dialogue-history.md)。
 

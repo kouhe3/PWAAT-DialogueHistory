@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '0.2.0',
+    [string]$Version = '0.2.1',
     [string]$GameDir = 'C:\GEIMU\Phoenix Wright - Ace Attorney Trilogy',
     [string]$BepInExZip = (Join-Path $PSScriptRoot '..\work\vendor\BepInEx_win_x86_5.4.23.5.zip'),
     [string]$OutDir = (Join-Path $PSScriptRoot '..\work\dist')

@@ -14,4 +14,7 @@
 - [x] R4 预注册 F06/T06 并实现 InControl 手柄适配（Xbox 360 L3 开关、B 关闭、右摇杆/十字键滚动、LB/RB 翻页、关闭键抑制）
 - [x] R4 手柄真机 renthuman 验收与 `tools/verify-gamepad.ps1`（F06：7/7 通过，日志 PASS）
 - [x] R4 更新 as-built SPEC / facts / plan 并打包 v0.2.0
+- [x] R5 修复 `???` 名牌发言在历史中缺少姓名行（F07/T07，`verify-speaker-names.ps1` PASS + renthuman 2/2）
+- [x] R5 核对测试副本旧 `ToggleKey=Tab` 配置并重置为默认 F1（F1 renthuman 2/2）
+- [x] R5 打包 v0.2.1（含 LICENSE）并提交/推送修复
 - [ ] R3 后续 unmeasured：滚轮实测、GS1/GS3、英文/其他语言、skip/auto、部分页去重、跨存档 sidecar/选项（见 SPEC 第 4 节）

@@ -1,5 +1,6 @@
 // Speaker name table adapted from DONOKO name.csv; columns: CHINA_S, CHINA_T, USA, JAPAN.
 // Indexed by title (GS1=0, GS2=1, GS3=2) and mapped nameplate sprite index 0..54.
+// Rows whose game nameplate is "???" are kept as literal "???" instead of blank.
 namespace PWAATDialogueHistory
 {
     internal static class SpeakerNameTable
@@ -9,7 +10,7 @@ namespace PWAATDialogueHistory
             new string[][]
             {
                 new[] { "", "", "", "" },
-                new[] { "", "", "", "" },
+                new[] { "???", "???", "???", "???" },
                 new[] { "成步堂", "成步堂", "Phoenix", "ナルホド" },
                 new[] { "刑警", "刑警", "Police", "ケイジ" },
                 new[] { "真宵", "真宵", "Maya", "マヨイ" },
@@ -23,7 +24,7 @@ namespace PWAATDialogueHistory
                 new[] { "星影", "星影", "Grossberg", "ホシカゲ" },
                 new[] { "电话", "電話", "Cellular", "デンワ" },
                 new[] { "观众", "觀眾", "Public", "カンシュウ" },
-                new[] { "", "", "", "" },
+                new[] { "???", "???", "???", "???" },
                 new[] { "工作人员", "工作人員", "Penny", "スタッフ" },
                 new[] { "大婶", "大嬸", "Oldbag", "オバチャン" },
                 new[] { "导演", "導演", "Manella", "カントク" },
@@ -67,8 +68,8 @@ namespace PWAATDialogueHistory
             new string[][]
             {
                 new[] { "成步堂", "成步堂", "Phoenix", "ナルホド" },
-                new[] { "", "", "", "" },
-                new[] { "", "", "", "" },
+                new[] { "???", "???", "???", "???" },
+                new[] { "???", "???", "???", "???" },
                 new[] { "成步堂", "成步堂", "Phoenix", "ナルホド" },
                 new[] { "真宵", "真宵", "Maya", "マヨイ" },
                 new[] { "千寻", "千尋", "Mia", "チヒロ" },
@@ -130,7 +131,7 @@ namespace PWAATDialogueHistory
                 new[] { "亚内", "亞内", "Payne", "アウチ" },
                 new[] { "审判长", "審判長", "Judge", "サイバンカン" },
                 new[] { "千奈美", "千奈美", "Dahlia", "チナミ" },
-                new[] { "", "", "", "" },
+                new[] { "???", "???", "???", "???" },
                 new[] { "吞田", "吞田", "Swallow", "ノンダ" },
                 new[] { "审判长", "審判長", "Judge", "サイバンカン" },
                 new[] { "天杉", "天杉", "Ron", "アマスギ" },

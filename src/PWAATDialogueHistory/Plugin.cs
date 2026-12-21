@@ -15,7 +15,7 @@ namespace PWAATDialogueHistory
     {
         public const string PluginGuid = "com.pwaat.dialoguehistory";
         public const string PluginName = "PWAAT Dialogue History";
-        public const string PluginVersion = "0.2.0";
+        public const string PluginVersion = "0.2.1";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;

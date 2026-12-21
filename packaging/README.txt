@@ -1,4 +1,4 @@
-PWAAT Dialogue History v0.2.0
+PWAAT Dialogue History v0.2.1
 《逆转裁判123：成步堂精选集》游戏内对话历史 MOD
 
 功能
