@@ -14,6 +14,7 @@ gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-C
 | T02 | F02 对话页快照 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-dialogue.ps1` | 驱动副本进入对话，日志含 `CAPTURE` 且 `captured_lines >= 1` | 使用禁用捕获的探针（或空 `line_list` 路径）运行，日志无有效 `CAPTURE`，脚本必须返回 FAIL |
 | T03 | F03 历史覆盖层 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-history.ps1` | renthuman 人工进对话并 Tab 打开/滚动/关闭，日志含 `UI_OPEN`、`UI_CLOSE` 且 `history_entries>=1` | 不按 Tab 的标题画面运行，日志无 `UI_OPEN`/`UI_CLOSE`，脚本必须返回 FAIL |
 | T04 | F04 输入暂停/恢复 | 同 T03（人工 checklist + 日志顺序） | 历史打开时按推进键/点鼠标不翻页，关闭后对话可正常推进 | 不打开历史或禁用 input patch 时，按键/点击导致翻页，人工 checklist 必须不通过 |
+| T05 | F05 默认键位避让 | `tools/verify-history.ps1` + renthuman checklist | F1 打开/关闭历史；F1/Esc 关闭无游戏菜单；关闭历史后 Tab 打开游戏法庭记录 | 未按 F1 时无 UI_OPEN；或关闭历史后 Tab 被模组拦截，人工 checklist 必须不通过 |
 
 负例在实现正确后仍保持长期可区分（测试通过“禁用/替换插件”而非依赖未实现功能制造失败）。验证命令和产物放在 `work/`（gitignored），最终实现后再决定是否将发布打包脚本入库。
 
@@ -38,3 +39,5 @@ gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-C
 - 2026-12-21：F01（BepInEx 加载）与 F02（CodeProc_02 捕获）已证（行为），进入 R2 实现；`work/game-run` 实测存档被游戏启动改写，测试后须从 `work/backup/systemdata.orig` 恢复并核对 sha256。
 - 2026-12-21：预注册 F03/F04（历史 UI 与输入暂停），新增 T03/T04 人工 lane 判据；开始编写生产插件。
 - 2026-12-21：R2/R3 完成 MVP：实现 BepInEx 插件、历史 UI、输入隔离（修复 Tab/Esc 关闭后穿透打开法庭记录/暂停菜单：关闭后抑制至按键释放并覆盖 0.1s/至少 2 帧，同时补 `suppressKey`）、便携 zip + 自删 `.bat`；真实副本安装/卸载后 8062 文件树完全还原，存档已从备份恢复；未测项（滚动实测、GS1/GS3、英文、skip/auto、部分页去重）登记在 `docs/SPEC-8c419d19-dialogue-history.md`。
+- 2026-12-21：用户指出 README 未核对游戏默认键位。查证默认 `Tab`=`法庭记录`（KeyType.R）、`Escape`=`设置/暂停菜单`（KeyType.Start）、`F1` 未绑定；预注册 F05/T05，准备将 MOD 默认 `ToggleKey` 从 `Tab` 改为 `F1` 并复测。
+- 2026-12-21：将默认 `ToggleKey` 改为 `F1`，同步覆盖层提示、安装器提示、README/打包 README；重新打包（zip 614351 bytes，sha256 `19145cab...`）；renthuman 在打包安装副本验收 F05 5/5 通过，`verify-history.ps1` 4/4 PASS；卸载后 8062 文件树与原版一致，存档已恢复。

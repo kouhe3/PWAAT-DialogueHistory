@@ -287,10 +287,10 @@ namespace PWAATDialogueHistory
 
         private static string GetFooterText(int language)
         {
-            if (language == 5) return "Tab / Esc 关闭   ·   滚轮 / ↑↓ / PageUp / PageDown 滚动";
-            if (language == 6) return "Tab / Esc 關閉   ·   滾輪 / ↑↓ / PageUp / PageDown 捲動";
-            if (language == 0) return "Tab / Esc 閉じる   ·   ホイール / ↑↓ / PageUp / PageDown スクロール";
-            return "Tab / Esc Close   ·   Wheel / ↑↓ / PageUp / PageDown Scroll";
+            if (language == 5) return "F1 / Esc 关闭   ·   滚轮 / ↑↓ / PageUp / PageDown 滚动";
+            if (language == 6) return "F1 / Esc 關閉   ·   滾輪 / ↑↓ / PageUp / PageDown 捲動";
+            if (language == 0) return "F1 / Esc 閉じる   ·   ホイール / ↑↓ / PageUp / PageDown スクロール";
+            return "F1 / Esc Close   ·   Wheel / ↑↓ / PageUp / PageDown Scroll";
         }
 
         private static string GetEmptyText(int language)

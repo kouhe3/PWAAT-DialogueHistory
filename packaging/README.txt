@@ -2,7 +2,7 @@ PWAAT Dialogue History v0.1.0
 《逆转裁判123：成步堂精选集》游戏内对话历史 MOD
 
 功能
-- 游戏中按 Tab 打开/关闭对话历史覆盖层。
+- 游戏中按 F1 打开/关闭对话历史覆盖层；Esc 在历史打开时关闭历史。
 - 滚轮、方向键、W/S、PageUp/PageDown、Home/End 滚动历史。
 - 历史打开期间暂停游戏主循环并隔离键盘/鼠标/触摸输入，关闭后恢复。
 - 当前章节内自动记录对话页（含说话人名称文本）；打开历史时补抓当前页。
@@ -30,6 +30,11 @@ BepInEx\plugins\PWAATDialogueHistory.dll，不覆盖已有核心和其他插件�
 首次运行后生成：BepInEx\config\com.pwaat.dialoguehistory.cfg
 可调整 ToggleKey、MaxEntries、MaxChars、FontSize、BackgroundOpacity。
 
+默认键位说明
+- 游戏默认：Tab = 法庭记录，Esc = 设置/暂停菜单，Return = 决定/推进，Backspace = 取消。
+- 本 MOD 默认：F1 = 打开/关闭对话历史；Esc = 历史打开时关闭历史。
+- 历史关闭时，Tab/Esc 仍由游戏处理。需要改键请修改 ToggleKey（KeyCode 名称）。
+
 文件审计
 - 本包是普通 zip，包含纯文本批处理脚本和可逐个检查的 payload 文件。
 - SHA256SUMS.txt 列出除自身外所有文件的 SHA256（sha256sum 格式）。
@@ -42,4 +47,4 @@ BepInEx\plugins\PWAATDialogueHistory.dll，不覆盖已有核心和其他插件�
 
 限制（MVP）
 - 历史按章节保存在内存中，不跨存档/重启持久化。
-- 默认快捷键为 Tab；手柄按键映射将在后续版本完善。
+- 默认快捷键为 F1；手柄按键映射将在后续版本完善。

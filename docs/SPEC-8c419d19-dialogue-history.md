@@ -10,6 +10,7 @@
 - 分发：`packaging/PWAAT-DialogueHistory.bat`、`packaging/README.txt`。
 - Oracle：原版游戏目录 `C:\GEIMU\Phoenix Wright - Ace Attorney Trilogy`（只读，`Assembly-CSharp.dll` = `8c419d19...`、`version.dll` = `5945185a...`）；测试副本 `work/game-run`、`work/game-package-test`。
 - 游戏运行环境：Unity 2017.4.8f1 x86 + BepInEx 5.4.23.5 x86 + HarmonyX。
+- 默认键位：MOD `ToggleKey = F1`；原版 `Tab = 法庭记录`（`KeyType.R`/`ITEM_RECORD`）、`Escape = 设置/暂停菜单`（`KeyType.Start`/`ITEM_OPTION`）、`Return = 决定`、`Backspace = 取消`。历史关闭时 Tab/Esc 仍归游戏；F1 未被原版默认绑定。
 
 ## 2. 可复现现状
 
@@ -19,10 +20,11 @@
 | 加载负例 | `tools/verify-loader.ps1 -GameDir work/game-run -DisablePlugin` | `loaded=False patched=False` → FAIL（exit 1） |
 | 对话页捕获 | `tools/verify-dialogue.ps1 -GameDir work/game-package-test` | `captures=2 valid_captures=2` → PASS；探针 run 曾捕获 GS2 5 页（含 1–2 行中文、说话人成步堂/真宵）；2 行/25 字为最大实测页 |
 | 捕获负例（标题画面） | `tools/verify-dialogue.ps1 -GameDir work/game-run` | `captures=0 valid_captures=0` → FAIL（exit 1） |
-| 历史覆盖层 | `tools/verify-history.ps1 -GameDir work/game-package-test` | `ui_open=2 ui_close=2 history_entries=2 ordered=True` → PASS；renthuman 最终验收 `checked_all=1 checklist="1,1,1,1,1"` |
+| 历史覆盖层 | `tools/verify-history.ps1 -GameDir work/game-package-test` | F1 默认键验收：`ui_open=4 ui_close=4 history_entries=11 ordered=True` → PASS；renthuman `checked_all=1 checklist="1,1,1,1,1"` |
 | 历史负例（标题画面） | `tools/verify-history.ps1 -GameDir work/game-run` | `ui_open=0 ui_close=0` → FAIL（exit 1） |
-| 输入隔离/恢复 | renthuman 最终验收（打包安装副本） | `status=done checked_all=1 checklist="1,1,1,1,1"`：打开时回车/点击不推进；Tab/Esc 关闭不打开法庭记录/暂停菜单；关闭后回车可推进 |
-| 打包 | `tools/pack.ps1 -Version 0.1.0` | `PWAAT-DialogueHistory-v0.1.0.zip` 614130 bytes，sha256 `d7b3d3f2dd84b11271703de8996cb08c1233261bea1f08aa73de80aeba908f17`；stage `sha256sum -c SHA256SUMS.txt` 全部 OK |
+| 输入隔离/恢复 | renthuman 最终验收（打包安装副本） | `status=done checked_all=1 checklist="1,1,1,1,1"`：打开时回车/点击不推进；F1/Esc 关闭不打开法庭记录/暂停菜单；关闭后回车可推进 |
+| 默认键位避让 | renthuman（打包安装副本，配置 `ToggleKey = F1`） | `checked_all=1 checklist="1,1,1,1,1"`：F1 开/关历史无游戏菜单；历史中 Esc 关闭无菜单；历史关闭后 Tab 打开法庭记录、Esc 打开游戏设置/暂停菜单 |
+| 打包 | `tools/pack.ps1 -Version 0.1.0` | `PWAAT-DialogueHistory-v0.1.0.zip` 614351 bytes，sha256 `19145cab1544a6d6256abb8dda5a57c35ce213efb6e30e4e4db48fefb843c71e`；stage `sha256sum -c SHA256SUMS.txt` 全部 OK |
 | 安装/卸载（真实副本） | 解压 zip → `call PWAAT-DialogueHistory.bat` → 测试 → `call PWAAT-DialogueHistory.bat --uninstall` | 安装后 `payload/` 删除、插件加载 LOADED；卸载后副本与原版游戏目录 8062 个文件路径/大小/sha256 完全一致；`.bat` 自删 |
 | 安装/卸载边界（dummy 目录） | 空格/中文路径、已有共享 BepInEx + 其他插件、winhttp 冲突 | 空格/中文路径成功；共享安装只复制插件且卸载保留其他插件/核心/winhttp；冲突时零改动并报错 |
 | 原始资源不变 | 对比 `work/backup/systemdata.orig` 与原始 DLL | 测试后恢复存档 sha256 `7622fcd75d44d448cee0c2f1be0a5db7d77aaa20e7fb5ad662d46cd465c8e48d`；原版 `Assembly-CSharp.dll` `8c419d19...`、`version.dll` `5945185a...` 未变 |
@@ -35,6 +37,7 @@
 | T02 对话捕获 | 判定（固定人工输入 + 日志 `CAPTURE lines>=1`） | 正例 1（多页捕获）/ 负例 1（标题画面 0 捕获） | F02 |
 | T03 历史覆盖层 | 判定（固定人工输入 + 日志 `UI_OPEN/UI_CLOSE` + 截图/ checklist） | 正例 1 / 负例 1（标题画面无标记） | F03 |
 | T04 输入暂停/恢复 | 人工 checklist 5 项 + 日志事件顺序 | 正例 1（5/5 勾选）/ 未见失败负例（缺 input patch 时 checklist 应不通过） | F04 |
+| T05 默认键位避让 | 人工 checklist 5 项 + 日志 `UI_OPEN/UI_CLOSE` | 正例 1（5/5 勾选，F1 开关/Esc 关闭/Tab 归游戏） | F05 |
 
 ## 4. 不可判项与回流条件
 

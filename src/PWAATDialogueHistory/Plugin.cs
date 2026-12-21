@@ -22,7 +22,7 @@ namespace PWAATDialogueHistory
         internal DialogueHistoryStore Store;
         internal HistoryOverlay Overlay;
         private Harmony harmony;
-        private KeyCode toggleKey = KeyCode.Tab;
+        private KeyCode toggleKey = KeyCode.F1;
 
         private ConfigEntry<int> maxEntriesConfig;
         private ConfigEntry<int> maxCharsConfig;
@@ -39,7 +39,8 @@ namespace PWAATDialogueHistory
             maxCharsConfig = Config.Bind("History", "MaxChars", 30000, "Maximum total characters kept in history.");
             fontSizeConfig = Config.Bind("UI", "FontSize", 34, "History text font size.");
             opacityConfig = Config.Bind("UI", "BackgroundOpacity", 0.88f, "History overlay background opacity (0-1).");
-            toggleKeyConfig = Config.Bind("General", "ToggleKey", "Tab", "KeyCode used to toggle dialogue history.");
+            toggleKeyConfig = Config.Bind("General", "ToggleKey", "F1",
+                "KeyCode used to toggle dialogue history. Tab is the game's default court-record key; Esc is the game's default options key.");
 
             int maxEntries = Mathf.Max(10, maxEntriesConfig.Value);
             int maxChars = Mathf.Max(1000, maxCharsConfig.Value);
@@ -71,7 +72,7 @@ namespace PWAATDialogueHistory
             }
             catch
             {
-                toggleKey = KeyCode.Tab;
+                toggleKey = KeyCode.F1;
             }
         }
 

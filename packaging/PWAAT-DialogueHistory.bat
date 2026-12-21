@@ -76,7 +76,7 @@ if defined SUM_HASH >>"%MANIFEST%" echo owned_hash=SHA256SUMS.txt^|!SUM_HASH!
 if exist "%PAYLOAD%" rmdir /s /q "%PAYLOAD%" >nul 2>nul
 echo Installed PWAAT Dialogue History.
 if "%SHARED_INSTALL%"=="1" echo Existing BepInEx detected: installed plugin only.
-echo Press Tab in the game to open dialogue history.
+echo Press F1 in the game to open dialogue history.
 exit /b 0
 
 :install_one
