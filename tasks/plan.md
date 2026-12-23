@@ -1,6 +1,6 @@
 # Plan: PWAAT Dialogue History
 
-gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-CSharp.dll` sha256 `8c419d19c86812497cabf9e29b2c87651156a2d705176dadbfec9b066747d15f`）+ `work/game-run` 副本 | criteria=tools/verify-loader.ps1; tools/verify-dialogue.ps1; tools/verify-history.ps1; tools/verify-gamepad.ps1; tools/verify-speaker-names.ps1 | round=4 | status=done | date=2026-12-21
+gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-CSharp.dll` sha256 `8c419d19c86812497cabf9e29b2c87651156a2d705176dadbfec9b066747d15f`）+ `work/game-run` 副本 | criteria=tools/verify-loader.ps1; tools/verify-dialogue.ps1; tools/verify-history.ps1; tools/verify-gamepad.ps1; tools/verify-speaker-names.ps1; tools/verify-page-captures.ps1 | round=5 | status=done | date=2026-12-23
 
 ## 目标
 
@@ -17,6 +17,7 @@ gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-C
 | T05 | F05 默认键位避让 | `tools/verify-history.ps1` + renthuman checklist | F1 打开/关闭历史；F1/Esc 关闭无游戏菜单；关闭历史后 Tab 打开游戏法庭记录 | 未按 F1 时无 UI_OPEN；或关闭历史后 Tab 被模组拦截，人工 checklist 必须不通过 |
 | T06 | F06 手柄适配 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-gamepad.ps1` + renthuman checklist | Xbox 360 手柄 L3 开关历史（日志含 `UI_OPEN/UI_CLOSE source=gamepad`），B 关闭，右摇杆/十字键/LB/RB 滚动，A 不推进且关闭后 A 继续推进 | 未用手柄操作时无 `source=gamepad` 日志，脚本必须 FAIL；或人工 checklist 不通过 |
 | T07 | F07 `???` 名牌发言姓名 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-speaker-names.ps1` + renthuman checklist | 5 个 `???` 条目四语言 Lookup 均为 `???`，隐藏名牌仍为空，普通姓名不变；游戏历史显示金色 `???` 姓名行 | 修复前表为空，脚本 FAIL（实测 20 项）；或人工 checklist 不通过 |
+| T08 | F08 页尾命令 46/21/69 对话捕获 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-page-captures.ps1 -LogPath <log>` + renthuman checklist | 日志出现 `GS2/...\|267\|46547 lines=1 chars=16 speaker=汤米` 且后接 `\|267\|46565`；GS1 开场 code46 自动页捕获；人工历史正常 | 修复前原版日志缺 46547，脚本 FAIL（实测）；或人工 checklist 不通过 |
 
 负例在实现正确后仍保持长期可区分（测试通过“禁用/替换插件”而非依赖未实现功能制造失败）。验证命令和产物放在 `work/`（gitignored），最终实现后再决定是否将发布打包脚本入库。
 
@@ -47,3 +48,4 @@ gate: passed | mode=改造后做 | oracle=原版游戏只读目录（`Assembly-C
 - 2026-12-21：用户要求增加手柄适配；预注册 F06/T06，引用 `Assembly-CSharp-firstpass.dll` 的 InControl 实现 L3 开关、B 关闭、右摇杆/十字键/LB/RB 滚动及手柄输入抑制；版本升到 v0.2.0；待 Xbox 360 手柄真机 renthuman 验收。
 - 2026-12-21：Xbox 360 手柄真机 renthuman 验收 7/7 通过（L3 开关、B 关闭无穿透、A 不推进、右摇杆/十字键/LB/RB 滚动、关闭后 A 推进）；`verify-gamepad.ps1`：`gamepad_open=6 gamepad_close=6 history_entries=9 ordered=True PASS`；`verify-history.ps1`/`verify-dialogue.ps1` PASS；负例纯键盘日志 FAIL；F06 升为已证（行为）；打包 v0.2.0（602337 bytes，sha256 `5a4739f941da6f0b7a7b55ca0b4cf50399b5f36145b59740bab3fff42248a9e2`），SHA256SUMS 全部 OK；存档保持基线。
 - 2026-12-21：用户截图报告 `???` 名牌发言在 HISTORY 缺少姓名行；预注册 F07/T07；发现 `SpeakerNameTable` 将 5 个 `???` 条目转为空字符串；新增 `tools/verify-speaker-names.ps1`（修复前 FAIL 20 项），恢复 5 个条目为 `"???"` 后 PASS；在 `work/game-run` renthuman 人工验收 2/2（GS1 中文流程）确认历史显示金色 `???` 且其他姓名正常；重置测试副本旧 `ToggleKey=Tab` 配置为默认 F1，复测 F1 开关 2/2；版本升至 v0.2.1，待重新打包。
+- 2026-12-23：用户截图报告 HISTORY 缺失“汤米：如果老兄你能说出什么有趣的话……”一段；预注册 F08/T08；解密 `sc2_0_text_s.mdt` 定位 46547 opcode=46（`CodeProc_2e`），确认 `CodeProc_02` 唯一捕获点漏掉 `CodeProc_2e`/`CodeProc_15`；新增共享 `PageCapture` Prefix 并补丁 `CodeProc_2e`/`CodeProc_15`；`verify-page-captures.ps1` 修复前 FAIL、修复后 PASS；`work/game-run` renthuman GS1 开场 code46 捕获 6 页且 2/2 通过，回放 GS2 场景日志补出 `267|46547` 并人工 2/2 通过；存档已恢复且哈希不变；打包 v0.2.2（604876 bytes，sha256 `354d7156a5f29d9828fc41bb405590c8045e23c368cecea7ebe3895b78c07d5a`）。

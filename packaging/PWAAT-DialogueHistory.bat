@@ -54,7 +54,7 @@ if "%SHARED_INSTALL%"=="1" (
 
 mkdir "%MANIFEST_DIR%" >nul 2>nul
 >"%MANIFEST%" echo format=1
->>"%MANIFEST%" echo mod_version=0.2.1
+>>"%MANIFEST%" echo mod_version=0.2.2
 >>"%MANIFEST%" echo loader_owned=%LOADER_OWNED%
 
 for /f "usebackq delims=" %%F in ("%FILES_LIST%") do (

@@ -21,10 +21,9 @@ namespace PWAATDialogueHistory
         }
     }
 
-    [HarmonyPatch(typeof(MessageSystem), "CodeProc_02")]
-    internal static class CodeProc02Patch
+    internal static class PageCapture
     {
-        private static void Prefix(MessageWork message_work)
+        public static void TryCapture(MessageWork message_work)
         {
             try
             {
@@ -37,6 +36,33 @@ namespace PWAATDialogueHistory
             {
                 if (Plugin.Log != null) Plugin.Log.LogError("[PWAATDialogueHistory] CAPTURE_EXCEPTION " + ex);
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(MessageSystem), "CodeProc_02")]
+    internal static class CodeProc02Patch
+    {
+        private static void Prefix(MessageWork message_work)
+        {
+            PageCapture.TryCapture(message_work);
+        }
+    }
+
+    [HarmonyPatch(typeof(MessageSystem), "CodeProc_2e")]
+    internal static class CodeProc2ePatch
+    {
+        private static void Prefix(MessageWork message_work)
+        {
+            PageCapture.TryCapture(message_work);
+        }
+    }
+
+    [HarmonyPatch(typeof(MessageSystem), "CodeProc_15")]
+    internal static class CodeProc15Patch
+    {
+        private static void Prefix(MessageWork message_work)
+        {
+            PageCapture.TryCapture(message_work);
         }
     }
 

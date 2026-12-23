@@ -17,4 +17,8 @@
 - [x] R5 修复 `???` 名牌发言在历史中缺少姓名行（F07/T07，`verify-speaker-names.ps1` PASS + renthuman 2/2）
 - [x] R5 核对测试副本旧 `ToggleKey=Tab` 配置并重置为默认 F1（F1 renthuman 2/2）
 - [x] R5 打包 v0.2.1（含 LICENSE）并提交/推送修复
+- [x] R6 预注册 F08/T08 并修复页尾命令 46/21/69 漏捕获（CodeProc_2e/CodeProc_15 Prefix）
+- [x] R6 验证截图缺失行捕获：`verify-page-captures.ps1` PASS（修复前 FAIL）+ renthuman 2/2（GS1 code46 开场与 GS2 场景回放）
+- [x] R6 恢复测试前用户存档（sha256 `4d36454e...`）
+- [x] R6 打包 v0.2.2 并提交/推送修复
 - [ ] R3 后续 unmeasured：滚轮实测、GS1/GS3、英文/其他语言、skip/auto、部分页去重、跨存档 sidecar/选项（见 SPEC 第 4 节）
